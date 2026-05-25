@@ -1,0 +1,15 @@
+.git
+.gitignore
+
+bin
+tmp
+.DS_Store
+
+.env
+
+*.log
+
+.idea
+.vscode
+
+coverage.out

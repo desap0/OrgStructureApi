@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: org_structure_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: org_structure_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - org_structure_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d org_structure_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - org_structure_network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: org_structure_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: ":8080"
+      LOG_LEVEL: "info"
+      DATABASE_URL: "postgres://postgres:postgres@postgres:5432/org_structure_db?sslmode=disable"
+    ports:
+      - "8080:8080"
+    networks:
+      - org_structure_network
+
+volumes:
+  org_structure_pg_data:
+
+networks:
+  org_structure_network:
+    driver: bridge
